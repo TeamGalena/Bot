@@ -10,6 +10,10 @@ const Flags = {
   youtube: 5,
 };
 
+if (Object.keys(Flags).length > 32) {
+  throw new Error("too many flags to represent as an integer");
+}
+
 if (hasDuplicates(Object.values(Flags))) {
   throw new Error("flags not unique");
 }

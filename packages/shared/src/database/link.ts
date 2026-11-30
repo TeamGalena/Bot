@@ -1,3 +1,4 @@
+import { withAdventDays } from "../advent";
 import { createErrorWrapper, UserError } from "../error";
 import { createFlags, flagQuery, withFlags, type Flag } from "../flags";
 import logger from "../logger";
@@ -12,7 +13,7 @@ const wrapError = createErrorWrapper((ex) => {
   if (!("code" in ex)) return ex;
   if (ex.code === "SQLITE_CONSTRAINT")
     return new UserError(
-      "this minecraft uuid is already linked to another account"
+      "this minecraft uuid is already linked to another account",
     );
 
   return ex;
@@ -30,6 +31,7 @@ export type LinkEntry = InputLinkEntry & {
   createdAt: string;
   updatedAt: string;
   flags: number;
+  adventFlags: number;
 };
 
 export type LinkFilter = {
@@ -57,7 +59,7 @@ function decodeCursor(cursor?: string) {
 
 export async function getLinks(
   pagination: Pagination,
-  filter: LinkFilter = {}
+  filter: LinkFilter = {},
 ): Promise<Page<LinkEntry>> {
   const afterId = decodeCursor(pagination.after);
 
@@ -75,14 +77,14 @@ export async function getLinks(
   const query = terms.map((it) => `(${it})`).join(" AND ");
 
   const { total } = await db.get(
-    `SELECT COUNT(*) total FROM Link WHERE ${query}`
+    `SELECT COUNT(*) total FROM Link WHERE ${query}`,
   );
 
   const entries = await db.all<LinkEntry[]>(
     `SELECT * FROM Link WHERE id >= ? AND ${query} ORDER BY id ASC LIMIT ?`,
     afterId,
     ...params,
-    pagination.size + 1
+    pagination.size + 1,
   );
 
   const items = entries.map((value) => ({
@@ -114,7 +116,7 @@ export const updateLink = wrapError(
 
     await db.run(
       "UPDATE Link SET uuid = ?, rank = ?, flags = ?, updatedAt = ? WHERE discordId = ?",
-      [next.uuid, next.rank, next.flags, now(), next.discordId]
+      [next.uuid, next.rank, next.flags, now(), next.discordId],
     );
 
     await addAudit({
@@ -125,9 +127,9 @@ export const updateLink = wrapError(
 
     const prettyFlags = next.flags.toString(2).padStart(8, "0");
     logger.debug(
-      `updated ${next.discordId} <-> ${next.uuid} (${next.rank}/${prettyFlags})`
+      `updated ${next.discordId} <-> ${next.uuid} (${next.rank}/${prettyFlags})`,
     );
-  }
+  },
 );
 
 function resolveFlags(flags: InputLinkEntry["flags"]): number {
@@ -141,11 +143,11 @@ export const insertLink = wrapError(
   async (link: InputLinkEntry, user: User) => {
     await db.run(
       "INSERT INTO Link (discordId, uuid, rank, flags) VALUES (?, ?, ?, ?)",
-      [link.discordId, link.uuid, link.rank, resolveFlags(link.flags)]
+      [link.discordId, link.uuid, link.rank, resolveFlags(link.flags)],
     );
 
     await addAudit({ user, action: "create_link", subject: link.discordId });
-  }
+  },
 );
 
 export async function persistLink(link: InputLinkEntry, user: User) {
@@ -179,4 +181,13 @@ export async function updateRank(discordId: string, rank: number, user: User) {
 export async function deleteLinkByDiscordId(discordId: string, user: User) {
   await db.run(`DELETE FROM Link WHERE discordId = ?`, [discordId]);
   await addAudit({ user, action: "delete_link", subject: discordId });
+}
+
+export async function addAdventDays(
+  discordId: string,
+  days: number[],
+  user: User,
+) {
+  const link = await requireLink(discordId);
+  await updateLink(link, withAdventDays(link, ...days), user);
 }

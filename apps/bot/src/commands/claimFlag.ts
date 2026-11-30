@@ -1,8 +1,8 @@
-import { addFlags } from "@teamgalena/shared/database";
+import { addAdventDays, addFlags } from "@teamgalena/shared/database";
 import { UserError } from "@teamgalena/shared/error";
 import { type Flag } from "@teamgalena/shared/flags";
 import type { User } from "@teamgalena/shared/models";
-import type { ChatInputCommandInteraction} from "discord.js";
+import type { ChatInputCommandInteraction } from "discord.js";
 import { SlashCommandBuilder } from "discord.js";
 
 type DatePredicate = (date: Date) => boolean;
@@ -36,11 +36,25 @@ function availableFlag(date: Date) {
 
 export async function execute(
   interaction: ChatInputCommandInteraction,
-  user: User
+  user: User,
 ) {
   await interaction.deferReply({ ephemeral: true });
 
   const now = new Date();
+
+  // advent calendar
+  if (now.getUTCMonth() === 11) {
+    const day = now.getUTCDate();
+    // every second day of december
+    if (day % 2 === 0) {
+      await addAdventDays(interaction.user.id, [day / 2], user);
+      if (interaction.isRepliable()) {
+        await interaction.editReply("You claimed todays advent tophat!");
+      }
+      return;
+    }
+  }
+
   const flag = availableFlag(now);
 
   if (!flag) {

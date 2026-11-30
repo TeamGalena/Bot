@@ -5,6 +5,7 @@
   "exports": {
     "./config": "./src/config.ts",
     "./flags": "./src/flags.ts",
+    "./advent": "./src/advent.ts",
     "./models": "./src/models.ts",
     "./database": "./src/database/index.ts",
     "./error": "./src/error.ts",
