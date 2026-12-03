@@ -197,8 +197,6 @@ export async function addAdventDoors(
   user: User,
 ) {
   const link = await requireLink(discordId);
-  const { adventFlags } = withAdventDoors(link, ...doors);
-  logger.debug(`advent flags: ${adventFlags} ${adventFlags.toString(2)}`);
   await updateLink(link, withAdventDoors(link, ...doors), user);
 }
 

@@ -10,7 +10,7 @@ export function withAdventDoors(
 
   if (doors.length === 0) return link;
   const masks = doors.map((it) => 1 << (it - 1));
-  const adventFlags = link.flags | masks.reduce((a, b) => a | b);
+  const adventFlags = link.adventFlags | masks.reduce((a, b) => a | b);
   return { ...link, adventFlags };
 }
 
