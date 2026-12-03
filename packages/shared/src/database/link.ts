@@ -67,7 +67,7 @@ export async function getLinks(
   const params: string[] = [];
 
   if (filter.search) {
-    terms.push(`(uuid LIKE ?) OR (uuid LIKE ?)`);
+    terms.push(`(uuid LIKE ?) OR (discordId LIKE ?)`);
     const pattern = `%${filter.search}%`;
     params.push(pattern);
     params.push(pattern);
