@@ -2,6 +2,7 @@ import { dayToDoor } from "@teamgalena/shared/advent";
 import { addAdventDoors, addFlags } from "@teamgalena/shared/database";
 import { UserError } from "@teamgalena/shared/error";
 import { type Flag } from "@teamgalena/shared/flags";
+import logger from "@teamgalena/shared/logger";
 import type { User } from "@teamgalena/shared/models";
 import type { ChatInputCommandInteraction } from "discord.js";
 import { SlashCommandBuilder } from "discord.js";
@@ -47,7 +48,9 @@ export async function execute(
   if (now.getUTCMonth() === 11) {
     const day = now.getUTCDate();
     const door = dayToDoor(day);
-    // every second day of december
+
+    logger.debug(`claiming door ${door} for day ${day}`);
+
     if (door !== null) {
       await addAdventDoors(interaction.user.id, [door], user);
       if (interaction.isRepliable()) {
