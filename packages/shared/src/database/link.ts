@@ -108,15 +108,23 @@ export const updateLink = wrapError(
     if (
       next.rank === existing.rank &&
       next.uuid === existing.uuid &&
-      next.flags === existing.flags
+      next.flags === existing.flags &&
+      next.adventFlags === existing.adventFlags
     ) {
       logger.debug("skipped linking, all values are the same");
       return;
     }
 
     await db.run(
-      "UPDATE Link SET uuid = ?, rank = ?, flags = ?, updatedAt = ? WHERE discordId = ?",
-      [next.uuid, next.rank, next.flags, now(), next.discordId],
+      "UPDATE Link SET uuid = ?, rank = ?, flags = ?, adventFlags = ?, updatedAt = ? WHERE discordId = ?",
+      [
+        next.uuid,
+        next.rank,
+        next.flags,
+        next.adventFlags,
+        now(),
+        next.discordId,
+      ],
     );
 
     await addAudit({
