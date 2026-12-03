@@ -1,6 +1,10 @@
 import type { LinkEntry } from "@teamgalena/shared/database";
 import { expect, test } from "bun:test";
-import { extractAdventDoors, getDoor, withAdventDoors } from "../../src/advent";
+import {
+  dayToDoor,
+  extractAdventDoorFlags,
+  withAdventDoors,
+} from "../../src/advent";
 
 function createLinkEntry(values: Partial<LinkEntry> = {}): LinkEntry {
   return {
@@ -31,7 +35,7 @@ test("adds advent days flags to mask", () => {
 });
 
 test("extracts advent days to flags", () => {
-  const extracted = extractAdventDoors(0b000001100011);
+  const extracted = extractAdventDoorFlags(0b000001100011);
   expect(extracted).toMatchObject([
     "advent:1",
     "advent:2",
@@ -41,11 +45,11 @@ test("extracts advent days to flags", () => {
 });
 
 test("openes correct doors for days", () => {
-  expect(getDoor(2)).toBe(1);
-  expect(getDoor(3)).toBe(1);
-  expect(getDoor(4)).toBe(2);
-  expect(getDoor(5)).toBe(2);
-  expect(getDoor(6)).toBe(3);
-  expect(getDoor(7)).toBe(3);
-  expect(getDoor(1)).toBe(null);
+  expect(dayToDoor(2)).toBe(1);
+  expect(dayToDoor(3)).toBe(1);
+  expect(dayToDoor(4)).toBe(2);
+  expect(dayToDoor(5)).toBe(2);
+  expect(dayToDoor(6)).toBe(3);
+  expect(dayToDoor(7)).toBe(3);
+  expect(dayToDoor(1)).toBe(null);
 });

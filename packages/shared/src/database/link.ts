@@ -1,4 +1,4 @@
-import { withAdventDoors } from "../advent";
+import { extractAdventDoors, withAdventDoors } from "../advent";
 import { createErrorWrapper, UserError } from "../error";
 import { createFlags, flagQuery, withFlags, type Flag } from "../flags";
 import logger from "../logger";
@@ -183,11 +183,16 @@ export async function deleteLinkByDiscordId(discordId: string, user: User) {
   await addAudit({ user, action: "delete_link", subject: discordId });
 }
 
-export async function addAdventDays(
+export async function addAdventDoors(
   discordId: string,
-  days: number[],
+  doors: number[],
   user: User,
 ) {
   const link = await requireLink(discordId);
-  await updateLink(link, withAdventDoors(link, ...days), user);
+  await updateLink(link, withAdventDoors(link, ...doors), user);
+}
+
+export async function getAdventDoors(discordId: string) {
+  const link = await requireLink(discordId);
+  return extractAdventDoors(link.adventFlags);
 }

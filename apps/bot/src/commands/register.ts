@@ -4,7 +4,8 @@ import type { User } from "@teamgalena/shared/models";
 import type {
   ChatInputCommandInteraction,
   Client,
-  SharedSlashCommand} from "discord.js";
+  SharedSlashCommand,
+} from "discord.js";
 import {
   Collection,
   REST,
@@ -13,13 +14,14 @@ import {
   type RESTPostAPIChatInputApplicationCommandsJSONBody,
 } from "discord.js";
 import { config } from "../config";
+import * as adventCalendar from "./adventCalendar";
 import * as claimFlag from "./claimFlag";
 import * as linkMinecraft from "./linkMinecraft";
 import * as modInfo from "./modInfo";
 
 type CommandHandler = (
   interaction: ChatInputCommandInteraction,
-  user: User
+  user: User,
 ) => void | Promise<void>;
 
 const commands: RESTPostAPIChatInputApplicationCommandsJSONBody[] = [];
@@ -39,6 +41,7 @@ function addCommand({
 addCommand(linkMinecraft);
 addCommand(claimFlag);
 addCommand(modInfo);
+addCommand(adventCalendar);
 
 const rest = new REST().setToken(config.botToken);
 
@@ -81,8 +84,8 @@ export default async function registerCommands(client: Client) {
     client.guilds.cache.map(async (guild) => {
       await rest.put(
         Routes.applicationGuildCommands(config.applicationId, guild.id),
-        { body: commands }
+        { body: commands },
       );
-    })
+    }),
   );
 }
