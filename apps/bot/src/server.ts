@@ -1,5 +1,5 @@
 import { server as createServer } from "@hapi/hapi";
-import { extractAdventDays } from "@teamgalena/shared/advent";
+import { extractAdventDoors } from "@teamgalena/shared/advent";
 import { getLinkByUuid } from "@teamgalena/shared/database";
 import { extractFlags } from "@teamgalena/shared/flags";
 import logger from "@teamgalena/shared/logger";
@@ -22,7 +22,7 @@ server.route({
 
     const flags = [
       ...extractFlags(link.flags),
-      ...extractAdventDays(link.adventFlags),
+      ...extractAdventDoors(link.adventFlags),
     ];
     const { rank } = link;
     return { flags, rank };

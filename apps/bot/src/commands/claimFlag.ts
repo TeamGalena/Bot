@@ -1,3 +1,4 @@
+import { getDoor } from "@teamgalena/shared/advent";
 import { addAdventDays, addFlags } from "@teamgalena/shared/database";
 import { UserError } from "@teamgalena/shared/error";
 import { type Flag } from "@teamgalena/shared/flags";
@@ -45,9 +46,10 @@ export async function execute(
   // advent calendar
   if (now.getUTCMonth() === 11) {
     const day = now.getUTCDate();
+    const door = getDoor(day);
     // every second day of december
-    if (day % 2 === 0) {
-      await addAdventDays(interaction.user.id, [day / 2], user);
+    if (door !== null) {
+      await addAdventDays(interaction.user.id, [door], user);
       if (interaction.isRepliable()) {
         await interaction.editReply("You claimed todays advent tophat!");
       }

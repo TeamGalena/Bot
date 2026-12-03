@@ -1,4 +1,4 @@
-import { withAdventDays } from "../advent";
+import { withAdventDoors } from "../advent";
 import { createErrorWrapper, UserError } from "../error";
 import { createFlags, flagQuery, withFlags, type Flag } from "../flags";
 import logger from "../logger";
@@ -189,5 +189,5 @@ export async function addAdventDays(
   user: User,
 ) {
   const link = await requireLink(discordId);
-  await updateLink(link, withAdventDays(link, ...days), user);
+  await updateLink(link, withAdventDoors(link, ...days), user);
 }
