@@ -43,6 +43,13 @@ const flags = extractFlags(link.flags);
     <label for="flags">Flags</label>
     <FlagsInput multiple value={flags} />
 
+    <input
+      id="adventFlags"
+      name="adventFlags"
+      type="hidden"
+      value={link.adventFlags}
+    />
+
     <button type="submit">Submit</button>
   </Form>
 </dialog>
