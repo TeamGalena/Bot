@@ -1,10 +1,10 @@
-import { dayToDoor } from "@teamgalena/shared/advent";
 import { addAdventDoors, addFlags } from "@teamgalena/shared/database";
 import { UserError } from "@teamgalena/shared/error";
 import { type Flag } from "@teamgalena/shared/flags";
 import type { User } from "@teamgalena/shared/models";
 import type { ChatInputCommandInteraction } from "discord.js";
 import { SlashCommandBuilder } from "discord.js";
+import { adventDoor } from "../advent";
 
 type DatePredicate = (date: Date) => boolean;
 
@@ -44,15 +44,27 @@ export async function execute(
   const now = new Date();
 
   // advent calendar
+  async function tryAdventClaim(day: number, noun: string) {
+    const door = adventDoor(day);
+
+    if (door?.type === "hat") {
+      await addAdventDoors(interaction.user.id, [door.door], user);
+      if (interaction.isRepliable()) {
+        await interaction.editReply(`You claimed ${noun} advent tophat!`);
+      }
+      return true;
+    }
+
+    return false;
+  }
+
   if (now.getUTCMonth() === 11) {
     const day = now.getUTCDate();
-    const door = dayToDoor(day);
+    if (await tryAdventClaim(day, "todays")) {
+      return;
+    }
 
-    if (door !== null) {
-      await addAdventDoors(interaction.user.id, [door], user);
-      if (interaction.isRepliable()) {
-        await interaction.editReply("You claimed todays advent tophat!");
-      }
+    if (await tryAdventClaim(day - 1, "yesterdays")) {
       return;
     }
   }

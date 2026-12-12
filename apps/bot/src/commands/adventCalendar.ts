@@ -1,7 +1,7 @@
-import { doorToDays } from "@teamgalena/shared/advent";
 import { getAdventDoors } from "@teamgalena/shared/database";
 import type { ChatInputCommandInteraction } from "discord.js";
 import { SlashCommandBuilder } from "discord.js";
+import { ADVENT_DOORS } from "../advent";
 
 export const command = new SlashCommandBuilder()
   .setName("advent")
@@ -11,13 +11,11 @@ const enum DoorStatus {
   UNKNOWN = "#",
   CLAIMED = "H",
   CLAIMABLE = "?",
-  OREGANIZED = "O",
-  WINDSWEPT = "W",
 }
 
 type CalendarDay = {
   day: number;
-  door: DoorStatus;
+  status: string;
 };
 
 export async function execute(interaction: ChatInputCommandInteraction) {
@@ -35,37 +33,36 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     return [
       days.map((it) => (isToday(it) ? "═  " : "   ")).join(""),
       days.map((it) => `${it.day}`.padEnd(3, " ")).join(""),
-      days.map((it) => it.door.padEnd(3, " ")).join(""),
+      days.map((it) => it.status.padEnd(3, " ")).join(""),
       days.map((it) => (isToday(it) ? "═  " : "   ")).join(""),
     ];
   }
 
-  const doors: DoorStatus[] = Array.from({ length: 24 }, (_, i) => {
-    const day = i + 1;
-    if (day <= now.getUTCDate()) {
-      if (day % 2 === 0) {
-        return DoorStatus.CLAIMABLE;
-      } else if (day % 4 === 1) {
-        return DoorStatus.WINDSWEPT;
-      } else {
-        return DoorStatus.OREGANIZED;
-      }
-    }
-    return DoorStatus.UNKNOWN;
-  });
-
+  let claimed: number[] = [];
   try {
-    const claimed = await getAdventDoors(interaction.user.id);
-    claimed.forEach((door) => {
-      const [start] = doorToDays(door);
-      if (!start) return;
-      doors[start - 1] = DoorStatus.CLAIMED;
-    });
+    claimed = await getAdventDoors(interaction.user.id);
   } catch {
     // ignore
   }
 
-  const days = doors.map<CalendarDay>((door, i) => ({ day: i + 1, door }));
+  const statuses = ADVENT_DOORS.map((door, i) => {
+    const day = i + 1;
+    if (day > now.getUTCDate()) {
+      return DoorStatus.UNKNOWN;
+    }
+
+    if (door.type === "hat") {
+      if (claimed.includes(door.door)) return DoorStatus.CLAIMED;
+      return DoorStatus.CLAIMABLE;
+    } else {
+      return door.mod;
+    }
+  });
+
+  const days = statuses.map<CalendarDay>((status, i) => ({
+    day: i + 1,
+    status,
+  }));
 
   if (interaction.isRepliable()) {
     const lines = [

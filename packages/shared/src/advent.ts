@@ -14,16 +14,6 @@ export function withAdventDoors(
   return { ...link, adventFlags };
 }
 
-export function dayToDoor(day: number) {
-  if (day < 2 || day > 24) return null;
-  return Math.floor(day / 2);
-}
-
-export function doorToDays(door: number) {
-  if (door < 1 || door > 12) return [];
-  return [door * 2, door * 2 + 1];
-}
-
 export function extractAdventDoors(mask: number): number[] {
   return Array.from({ length: 12 }, (_, i) => i + 1).filter((door) => {
     const flagMask = 1 << (door - 1);
