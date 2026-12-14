@@ -3,6 +3,7 @@ export enum AdventMod {
   WINDSWEPT = "W",
   NETHERMORE = "N",
   CREATURE_FEATURE = "C",
+  REMIX = "R",
 }
 
 export type AdventDoor =
@@ -36,7 +37,7 @@ export const ADVENT_DOORS: AdventDoor[] = [
   /* 12 */ mod(AdventMod.OREGANIZED), // urn
   /* 13 */ mod(AdventMod.WINDSWEPT),
   /* 14 */ hat(7),
-  /* 15 */ mod(AdventMod.OREGANIZED),
+  /* 15 */ mod(AdventMod.REMIX),
   /* 16 */ hat(8),
   /* 17 */ mod(AdventMod.WINDSWEPT),
   /* 18 */ hat(9),
